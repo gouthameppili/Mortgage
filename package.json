@@ -1,0 +1,13 @@
+{
+  "name": "haven-mortgage-capstone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Haven Mortgage Capstone Workspace",
+  "scripts": {
+    "jaeger": "node scripts/run-jaeger.js",
+    "backend:dev": "npm --prefix backend run dev",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "start:all": "powershell -ExecutionPolicy Bypass -File scripts/start-all.ps1",
+    "stop:all": "powershell -ExecutionPolicy Bypass -File scripts/stop-all.ps1"
+  }
+}

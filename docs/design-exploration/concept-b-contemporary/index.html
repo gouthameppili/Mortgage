@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Haven — Concept B · Contemporary Premium Finance · Applicant Dashboard</title>
+<!--
+  Concept B — Contemporary Premium Finance
+  Static design exploration prototype. No dependencies, no build step.
+  Design tokens are declared as CSS custom properties below.
+-->
+<style>
+  /* ============================================================
+     CONCEPT B — DESIGN TOKENS
+     Contemporary premium finance: cool paper with a green cast,
+     evergreen-black sidebar, single emerald accent, tabular numerals,
+     segmented progress, 12–14px radii, one restrained shadow tier.
+     ============================================================ */
+  :root {
+    /* Surfaces */
+    --page:        #F4F5F2;   /* cool paper */
+    --surface:     #FFFFFF;
+    --surface-tint:#F2FAF7;   /* emerald-tinted well */
+    --sidebar-bg:  #0D1712;   /* evergreen-black */
+    --sidebar-hover:#17251E;
+
+    /* Text */
+    --ink:          #131A16;  /* headings */
+    --text:         #2A332E;  /* body */
+    --muted:        #5F6B64;  /* secondary (AA on paper) */
+    --faint:        #65706A;  /* footnotes (AA-tuned, ≈4.7:1 on paper) */
+    --on-dark:      #F4F7F5;
+    --on-dark-muted:#97A39C;
+
+    /* Rules */
+    --hairline:    #E4E7E2;
+    --rule-strong: #C8CEC7;
+
+    /* Accent (single) */
+    --accent:        #0E7A55;  /* emerald — AA with white text */
+    --accent-hover:  #0B5F42;
+    --accent-bright: #2FBF8F;  /* for dark backgrounds / bars */
+    --accent-tint:   #E2F3EC;
+    --accent-text:   #0B5E40;  /* emerald as text on light (AA) */
+
+    /* Semantic (always paired with a glyph) */
+    --ok:        #0B5E40;  --ok-soft:   #E2F3EC;  --ok-line:#BFE3D4;
+    --warn:      #8A5A10;  --warn-soft:#FBF3DF;  --warn-line:#EBD9AC;
+    --crit:      #A03027;  --crit-soft:#FBEAE7;  --crit-line:#F0C4BE;
+    --info:      #3D4844;  --info-soft:#EEF1EE;  --info-line:#D3DAD5;
+    --neutral:   #5F6B64;  --neutral-soft:#EFF1ED; --neutral-line:#D8DDD7;
+
+    /* Type */
+    --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', monospace;
+
+    /* Geometry */
+    --r-card: 14px;
+    --r-control: 10px;
+    --r-pill: 999px;
+    --sidebar-w: 248px;
+    --topbar-h: 64px;
+    --shadow-raised: 0 1px 2px rgba(13, 23, 18, 0.06), 0 1px 3px rgba(13, 23, 18, 0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-ui);
+    font-size: 14px; line-height: 1.5;
+    color: var(--text);
+    background: var(--page);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0;
+    background: var(--sidebar-bg); color: var(--on-dark-muted);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 22px 20px 20px; }
+  .brand-tile {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+  }
+  .brand-name { font-size: 16px; font-weight: 800; color: var(--on-dark); letter-spacing: -0.01em; }
+  .brand-sub {
+    font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--on-dark-muted);
+  }
+  .nav { padding: 10px 14px; flex: 1; }
+  .nav-label {
+    padding: 12px 10px 8px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; color: #55645C;
+  }
+  .nav ul { list-style: none; }
+  .nav a {
+    position: relative;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; margin-bottom: 2px;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    color: var(--on-dark-muted); border-radius: 9px;
+  }
+  .nav a:hover { background: var(--sidebar-hover); color: #D7E2DC; }
+  .nav a[aria-current="page"] { background: var(--sidebar-hover); color: #fff; }
+  .nav a[aria-current="page"]::before {
+    content: ""; position: absolute; left: -14px; top: 7px; bottom: 7px;
+    width: 3px; border-radius: 2px; background: var(--accent-bright);
+  }
+  .nav a[aria-current="page"] svg { color: var(--accent-bright); }
+  .nav svg { width: 16px; height: 16px; stroke-width: 1.75; flex-shrink: 0; color: #6E7C74; }
+  .nav .count {
+    margin-left: auto;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill);
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700; line-height: 18px; text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .side-user {
+    margin: 12px 14px 16px; padding: 12px;
+    background: var(--sidebar-hover); border-radius: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .side-user .avatar-sm {
+    width: 34px; height: 34px; border-radius: var(--r-pill);
+    background: rgba(47,191,143,0.18); color: var(--accent-bright);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .side-user .who { flex: 1; min-width: 0; }
+  .side-user .who b { display: block; font-size: 12.5px; font-weight: 700; color: var(--on-dark); }
+  .side-user .who span { font-size: 10.5px; color: var(--on-dark-muted); }
+  .logout-row {
+    margin: 0 14px 16px; padding: 10px 12px;
+    display: flex; align-items: center; gap: 9px;
+    background: none; border: none; border-radius: 9px; cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 12.5px; font-weight: 600; color: var(--on-dark-muted);
+  }
+  .logout-row:hover { background: var(--sidebar-hover); color: #fff; }
+  .logout-row svg { width: 15px; height: 15px; stroke-width: 1.75; }
+
+  /* ---------- Frame & topbar ---------- */
+  .frame { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: var(--topbar-h); flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--hairline);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .crumb { font-size: 13px; color: var(--muted); }
+  .crumb .sep { margin: 0 8px; color: var(--rule-strong); }
+  .crumb b { color: var(--ink); font-weight: 700; }
+  .top-actions { display: flex; align-items: center; gap: 14px; }
+  .bell {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px;
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: var(--r-control); color: var(--muted); cursor: pointer;
+  }
+  .bell:hover { color: var(--ink); box-shadow: var(--shadow-raised); }
+  .bell svg { width: 17px; height: 17px; stroke-width: 1.75; }
+  .bell .dot {
+    position: absolute; top: 7px; right: 7px;
+    min-width: 15px; height: 15px; padding: 0 3px;
+    border-radius: var(--r-pill);
+    background: var(--crit); color: #fff;
+    border: 1.5px solid var(--surface);
+    font-size: 9px; font-weight: 800; line-height: 12px; text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: var(--r-pill);
+    background: var(--accent-tint); color: var(--accent-text);
+    font-size: 11.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ---------- Main ---------- */
+  main { padding: 32px 32px 48px; max-width: 1240px; width: 100%; margin: 0 auto; }
+
+  .page-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 24px; margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent-text);
+  }
+  h1 {
+    font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
+    color: var(--ink); margin-top: 6px;
+  }
+  .lede { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 52ch; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: var(--font-ui);
+    font-size: 13.5px; font-weight: 600;
+    padding: 0 20px; height: 42px;
+    border-radius: var(--r-control); border: 1px solid transparent;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn svg { width: 15px; height: 15px; stroke-width: 2; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-hover); }
+  .btn-ink { background: var(--ink); color: #fff; }
+  .btn-ink:hover { background: #232D27; }
+  .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--hairline); }
+  .btn-outline:hover { border-color: var(--rule-strong); box-shadow: var(--shadow-raised); }
+  :is(.btn, .bell, .logout, .nav a):focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  /* ---------- KPI row ---------- */
+  .kpis {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: var(--r-card); padding: 20px 22px;
+  }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .kpi-value {
+    font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+    color: var(--ink); margin-top: 12px; font-variant-numeric: tabular-nums;
+  }
+  .kpi-value .unit { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .kpi-meta { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .kpi-foot { margin-top: 16px; }
+  .bar-track { height: 8px; background: var(--info-soft); border-radius: var(--r-pill); overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: var(--r-pill); }
+  .bar-caption {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-caption b { color: var(--accent-text); font-weight: 800; }
+
+  /* ---------- Content grid ---------- */
+  .grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 352px;
+    gap: 16px; align-items: start;
+  }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+  }
+  .card-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 18px 22px 0;
+  }
+  .card-title { font-size: 15.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .card-link {
+    font-size: 12.5px; font-weight: 600; color: var(--accent-text);
+    text-decoration: none; white-space: nowrap;
+  }
+  .card-link:hover { text-decoration: underline; }
+  .card-body { padding: 14px 22px 20px; }
+
+  /* Journey — segmented progress */
+  .rail { display: flex; align-items: center; padding: 16px 4px 6px; }
+  .rail .node {
+    position: relative; z-index: 1;
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: var(--r-pill); border: 2px solid var(--rule-strong);
+    background: var(--surface); color: var(--faint);
+    font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rail .node svg { width: 14px; height: 14px; stroke-width: 2.75; }
+  .rail .seg { flex: 1; height: 2px; background: var(--hairline); }
+  .rail .seg.done { background: var(--accent); }
+  .node.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .node.current { border-color: var(--accent); color: var(--accent-text); box-shadow: 0 0 0 4px var(--accent-tint); }
+  .rail-labels { display: flex; margin-top: 10px; }
+  .rail-labels .lbl { flex: 1; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--faint); padding: 0 3px; min-width: 0; }
+  .rail-labels .lbl.current { color: var(--ink); font-weight: 700; }
+  .rail-labels .lbl.done { color: var(--muted); }
+  .rail-dates { display: flex; margin-top: 3px; }
+  .rail-dates .lbl { flex: 1; text-align: center; font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .journey-foot {
+    border-top: 1px solid var(--hairline);
+    margin: 14px -22px -20px; padding: 11px 22px;
+    font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums;
+  }
+
+  /* Checklist rows */
+  .rows { list-style: none; }
+  .row {
+    display: flex; align-items: center; gap: 13px;
+    padding: 11px 0; border-bottom: 1px solid var(--hairline);
+  }
+  .rows .row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .rows .row:first-child { padding-top: 6px; }
+  .row-glyph {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 11px; background: var(--ok-soft); color: var(--ok-text, var(--ok));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .row-glyph svg { width: 16px; height: 16px; stroke-width: 2.5; }
+  .row-main { flex: 1; min-width: 0; }
+  .row-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .row-meta {
+    font-size: 11.5px; color: var(--muted); margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .row-meta .f { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); }
+  .row-meta .d { color: var(--faint); }
+
+  /* Status badge — glyph + label, never colour alone */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 22px; padding: 0 10px;
+    border-radius: var(--r-pill); border: 1px solid;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .badge svg { width: 11px; height: 11px; stroke-width: 3; }
+  .badge-ok { color: var(--ok); border-color: var(--ok-line); background: var(--ok-soft); }
+  .badge-warn { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
+  .badge-crit { color: var(--crit); border-color: var(--crit-line); background: var(--crit-soft); }
+  .badge-info { color: var(--info); border-color: var(--info-line); background: var(--info-soft); }
+  .badge-neutral { color: var(--neutral); border-color: var(--neutral-line); background: var(--neutral-soft); }
+
+  /* Next step */
+  .next .card-body { padding: 16px 22px 22px; }
+  .next h3 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); margin-top: 12px; }
+  .next p { margin-top: 7px; font-size: 13px; color: var(--text); }
+  .next .btn { margin-top: 16px; width: 100%; }
+
+  /* Ask Haven */
+  .ask {
+    background: var(--surface-tint); border: 1px solid #CFE9DD;
+    border-radius: var(--r-card);
+  }
+  .ask-inner { display: flex; align-items: center; gap: 13px; padding: 15px 16px; }
+  .ask-glyph {
+    width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ask-glyph svg { width: 16px; height: 16px; stroke-width: 2; }
+  .ask-main { flex: 1; min-width: 0; }
+  .ask-main b { display: block; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .ask-main span { font-size: 11.5px; color: var(--muted); }
+  .ask-tag {
+    display: inline-block; margin-top: 3px;
+    font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--neutral); background: #FFFFFF;
+    border: 1px solid var(--hairline);
+    padding: 2px 8px; border-radius: var(--r-pill);
+  }
+  .ask-open {
+    font-size: 13px; font-weight: 700; color: var(--accent-text);
+    text-decoration: none; white-space: nowrap; cursor: pointer;
+  }
+  .ask-open:hover { text-decoration: underline; }
+  .ask-note {
+    border-top: 1px solid #CFE9DD;
+    padding: 10px 16px; font-size: 11px; color: var(--muted);
+  }
+
+  /* Narrow desktop / tablet */
+  @media (max-width: 1280px) {
+    main { padding: 28px 24px 44px; }
+    .topbar { padding: 0 24px; }
+  }
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 25px; }
+  }
+  @media (max-width: 960px) {
+    .sidebar { width: 210px; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- ======================= SIDEBAR ======================= -->
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-tile" aria-hidden="true">H</span>
+        <span>
+          <span class="brand-name">Haven</span><br/>
+          <span class="brand-sub">Mortgage Portal</span>
+        </span>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <p class="nav-label">Applicant portal</p>
+        <ul>
+          <li><a href="#" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Dashboard</a></li>
+          <li><a href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/><path d="M18 14v6M15 17h6"/></svg>
+            My Applications</a></li>
+          <li><a href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            New Application</a></li>
+          <li><a href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            Documents</a></li>
+          <li><a href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+            Notifications <span class="count">1</span></a></li>
+        </ul>
+      </nav>
+      <div class="side-user">
+        <span class="avatar-sm" aria-hidden="true">AM</span>
+        <span class="who"><b>Arjun Mehta</b><span>Applicant</span></span>
+      </div>
+      <button class="logout-row" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        Log out
+      </button>
+    </aside>
+
+    <!-- ======================= FRAME ======================= -->
+    <div class="frame">
+      <header class="topbar">
+        <div class="crumb">
+          Applicant Portal <span class="sep">/</span> <b>Dashboard</b>
+        </div>
+        <div class="top-actions">
+          <button class="bell" type="button" aria-label="Notifications — 1 unread">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+            <span class="dot" aria-hidden="true">1</span>
+          </button>
+          <span class="avatar" aria-hidden="true">AM</span>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <!-- Greeting + primary action -->
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Tuesday, 3 November 2026</p>
+            <h1>Good afternoon, Arjun</h1>
+            <p class="lede">Here&rsquo;s the latest update on your mortgage journey.</p>
+          </div>
+          <a class="btn btn-accent" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Start a new application
+          </a>
+        </div>
+
+        <!-- KPI row -->
+        <section class="kpis" aria-label="Application summary">
+          <div class="kpi">
+            <div class="kpi-top">
+              <p class="kpi-label">Application progress</p>
+              <span class="badge badge-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>Active</span>
+            </div>
+            <p class="kpi-value">Document Verification</p>
+            <p class="kpi-meta">HVA-001</p>
+            <div class="kpi-foot">
+              <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+              <div class="bar-caption"><span>3 of 5 stages</span><b>60% complete</b></div>
+            </div>
+          </div>
+          <div class="kpi">
+            <p class="kpi-label">Requested loan amount</p>
+            <p class="kpi-value">&#8377;38,00,000</p>
+            <p class="kpi-meta">Against a property value of &#8377;50,00,000</p>
+            <p class="kpi-foot"><span class="badge badge-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/><path d="M9 20v-6h6v6"/></svg>Apartment &middot; Hyderabad</span></p>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top">
+              <p class="kpi-label">Documents to action</p>
+            </div>
+            <p class="kpi-value">0<span class="unit"> of 5 outstanding</span></p>
+            <p class="kpi-meta">All five mandatory documents validated</p>
+            <div class="kpi-foot">
+              <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+              <div class="bar-caption"><span><span class="badge badge-ok" style="height:20px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Checklist complete</span></span><b>5 / 5</b></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Journey + checklist / next step + ask haven -->
+        <div class="grid">
+          <div class="col">
+            <!-- Application journey -->
+            <section class="card" aria-label="Application journey">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Application journey</h2>
+                  <p class="card-sub">HVA-001 &middot; five approved stages</p>
+                </div>
+                <a class="card-link" href="#">View full tracker &rarr;</a>
+              </div>
+              <div class="card-body">
+                <div class="rail" aria-hidden="true">
+                  <span class="node done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                  <span class="seg done"></span>
+                  <span class="node done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                  <span class="seg done"></span>
+                  <span class="node current">3</span>
+                  <span class="seg"></span>
+                  <span class="node">4</span>
+                  <span class="seg"></span>
+                  <span class="node">5</span>
+                </div>
+                <div class="rail-labels" aria-hidden="false">
+                  <span class="lbl done">Application Submitted</span>
+                  <span class="lbl done">Document Collection</span>
+                  <span class="lbl current" aria-current="step">Document Verification</span>
+                  <span class="lbl">Valuation Booked</span>
+                  <span class="lbl">Ready for Bank Assessment</span>
+                </div>
+                <div class="rail-dates" aria-hidden="true">
+                  <span class="lbl">16 Oct</span>
+                  <span class="lbl">16 Oct</span>
+                  <span class="lbl">28 Oct</span>
+                  <span class="lbl">&mdash;</span>
+                  <span class="lbl">&mdash;</span>
+                </div>
+              </div>
+              <p class="journey-foot">Submitted 16 Oct 2026 &middot; Last updated 28 Oct 2026</p>
+            </section>
+
+            <!-- Documents checklist preview -->
+            <section class="card" aria-label="Documents checklist">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Documents checklist</h2>
+                  <p class="card-sub">Latest validated upload decides each item&rsquo;s status</p>
+                </div>
+                <a class="card-link" href="#">View all &rarr;</a>
+              </div>
+              <div class="card-body">
+                <ul class="rows">
+                  <li class="row">
+                    <span class="row-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                    <div class="row-main">
+                      <p class="row-name">Payslip</p>
+                      <p class="row-meta"><span class="f">payslip.pdf</span> &middot; <span class="d">Uploaded 18 Oct 2026</span></p>
+                    </div>
+                    <span class="badge badge-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Satisfied</span>
+                  </li>
+                  <li class="row">
+                    <span class="row-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                    <div class="row-main">
+                      <p class="row-name">Bank Statement</p>
+                      <p class="row-meta"><span class="f">bank-statement.pdf</span> &middot; <span class="d">Uploaded 18 Oct 2026</span></p>
+                    </div>
+                    <span class="badge badge-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Satisfied</span>
+                  </li>
+                  <li class="row">
+                    <span class="row-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                    <div class="row-main">
+                      <p class="row-name">Identity Proof</p>
+                      <p class="row-meta"><span class="f">identity-proof.pdf</span> &middot; <span class="d">Uploaded 18 Oct 2026</span></p>
+                    </div>
+                    <span class="badge badge-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Satisfied</span>
+                  </li>
+                  <li class="row">
+                    <span class="row-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                    <div class="row-main">
+                      <p class="row-name">Address Proof</p>
+                      <p class="row-meta"><span class="f">address-proof.pdf</span> &middot; <span class="d">Uploaded 19 Oct 2026</span></p>
+                    </div>
+                    <span class="badge badge-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Satisfied</span>
+                  </li>
+                  <li class="row">
+                    <span class="row-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                    <div class="row-main">
+                      <p class="row-name">Purchase Agreement</p>
+                      <p class="row-meta"><span class="f">purchase-agreement.pdf</span> &middot; <span class="d">Uploaded 19 Oct 2026</span></p>
+                    </div>
+                    <span class="badge badge-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Satisfied</span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <div class="col">
+            <!-- Next step guidance -->
+            <section class="card next" aria-label="Next step guidance">
+              <div class="card-head">
+                <span class="badge badge-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>On track</span>
+              </div>
+              <div class="card-body">
+                <h3>All documents satisfied</h3>
+                <p>Every mandatory checklist item is satisfied. The processing team handles the next stage transitions; you will be notified of any movement.</p>
+                <a class="btn btn-ink" href="#">View application tracker</a>
+              </div>
+            </section>
+
+            <!-- Ask Haven entry point -->
+            <section class="ask" aria-label="Ask Haven Assistant">
+              <div class="ask-inner">
+                <span class="ask-glyph">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.7L19.6 10l-5.7 1.9L12 17.6l-1.9-5.7L4.4 10l5.7-1.3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+                </span>
+                <div class="ask-main">
+                  <b>Need help?</b>
+                  <span>Ask Haven Assistant</span>
+                  <span class="ask-tag">Coming in a later phase</span>
+                </div>
+                <a class="ask-open" href="#">Open &rarr;</a>
+              </div>
+              <p class="ask-note">Status Copilot is approved for a later phase &mdash; no AI calls are made in this build.</p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

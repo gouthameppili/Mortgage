@@ -1,0 +1,51 @@
+# ---- Node / frontend / backend ----
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.eslintcache
+
+# ---- Python / ai-service ----
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Environment / secrets (never commit) ----
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ---- Databases (reproducible via migrations + seed) ----
+*.db
+*.sqlite
+*.sqlite3
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+
+# ---- Generated code ----
+backend/src/generated/
+
+# ---- Generated user content and runtime data (outside source dirs by design) ----
+storage/uploads/*
+storage/processed/*
+storage/chroma/*
+!storage/uploads/.gitkeep
+!storage/processed/.gitkeep
+!storage/chroma/.gitkeep
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---- Runtime logs ----
+.run/
+
+.bin/

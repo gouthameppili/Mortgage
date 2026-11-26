@@ -1,0 +1,35 @@
+[
+  {
+    "concept": "A · Heritage Private Banking",
+    "contentMissing": [],
+    "consoleErrors": [],
+    "overflowAt1440": false,
+    "overflowAt1024": false,
+    "fontChecks": {
+      "h1Font": "Georgia, \"Iowan Old Style\", \"Times New Roman\", serif",
+      "btnHeight": "44px"
+    }
+  },
+  {
+    "concept": "B · Contemporary Premium Finance",
+    "contentMissing": [],
+    "consoleErrors": [],
+    "overflowAt1440": false,
+    "overflowAt1024": false,
+    "fontChecks": {
+      "h1Font": "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-syst",
+      "btnHeight": "42px"
+    }
+  },
+  {
+    "concept": "C · Editorial Financial Experience",
+    "contentMissing": [],
+    "consoleErrors": [],
+    "overflowAt1440": false,
+    "overflowAt1024": false,
+    "fontChecks": {
+      "h1Font": "Georgia, \"Iowan Old Style\", \"Times New Roman\", serif",
+      "btnHeight": "46px"
+    }
+  }
+]

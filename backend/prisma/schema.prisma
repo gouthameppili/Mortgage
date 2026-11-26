@@ -1,0 +1,240 @@
+// Haven (BNK-07) data model — implemented from the approved ERD
+// (CAP-DOCS/DATAMODELING/Loan Application Review Workflow-2026-11-02-174648.svg)
+// and the approved OpenAPI contract (CAP-DOCS/OPENAPI/bnk-07-openapi-v1.yaml).
+//
+// Deviations from the ERD (documented in docs/PHASE_2_COMPLETION_REPORT.md):
+// - ChecklistItem.createdAt/updatedAt added: required by the OpenAPI
+//   ChecklistItem response schema; not listed in the ERD.
+// - Enumerated "string" fields are Prisma enums (stored as TEXT on SQLite) —
+//   value sets come from the approved OpenAPI contract.
+// - Applicant.userId relation uses onDelete: Cascade (profile is meaningless
+//   without its user). All other relations use Prisma defaults (Restrict).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  APPLICANT
+  OFFICER
+  PROCESSOR
+}
+
+enum ApplicationStatus {
+  DRAFT
+  ACTIVE
+  ON_HOLD
+  WITHDRAWN
+}
+
+enum ApplicationStage {
+  APPLICATION_SUBMITTED
+  DOCUMENT_COLLECTION
+  DOCUMENT_VERIFICATION
+  VALUATION_BOOKED
+  READY_FOR_BANK_ASSESSMENT
+}
+
+enum PropertyType {
+  APARTMENT
+  INDEPENDENT_HOUSE
+  VILLA
+  PLOT
+  OTHER
+}
+
+enum ChecklistItemType {
+  PAYSLIP
+  BANK_STATEMENT
+  IDENTITY_PROOF
+  ADDRESS_PROOF
+  PURCHASE_AGREEMENT
+}
+
+enum ChecklistStatus {
+  PENDING
+  SATISFIED
+  ACTION_REQUIRED
+  EXCEPTION
+}
+
+enum ReviewDecision {
+  SATISFIED
+  ACTION_REQUIRED
+}
+
+enum ValidationResult {
+  ACCEPTED
+  REJECTED
+  EXCEPTION
+}
+
+enum SenderType {
+  APPLICANT
+  COPILOT
+}
+
+enum NotificationType {
+  STAGE_CHANGED
+}
+
+model User {
+  id           String @id @default(uuid())
+  name         String
+  email        String @unique
+  passwordHash String
+  role         Role   @default(APPLICANT)
+
+  applicant             Applicant?
+  ownedApplications     Application[]   @relation("ApplicationApplicant")
+  assignedApplications  Application[]   @relation("ApplicationOfficer")
+  stageHistoryEntries   StageHistory[]
+  reviewedChecklistItems ChecklistItem[] @relation("ChecklistItemReviewer")
+  messages              Message[]
+  notifications         Notification[]
+}
+
+model Applicant {
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  phone       String?
+  dateOfBirth DateTime?
+  address     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Stage {
+  id            String @id @default(uuid())
+  name          String @unique
+  description   String
+  sequenceOrder Int    @unique
+
+  applications       Application[] @relation("ApplicationCurrentStage")
+  historyAsNewStage  StageHistory[] @relation("StageHistoryNewStage")
+  historyAsPrevStage StageHistory[] @relation("StageHistoryPreviousStage")
+}
+
+model Application {
+  id                         String           @id @default(uuid())
+  applicantId                String
+  assignedOfficerId          String?
+  currentStageId             String?
+  status                     ApplicationStatus @default(DRAFT)
+  propertyAddress            String
+  propertyType               PropertyType
+  estimatedPropertyValue     BigInt
+  requestedLoanAmount        BigInt
+  valuationDate              DateTime?
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+
+  applicant      User            @relation("ApplicationApplicant", fields: [applicantId], references: [id])
+  assignedOfficer User?          @relation("ApplicationOfficer", fields: [assignedOfficerId], references: [id])
+  currentStage   Stage?          @relation("ApplicationCurrentStage", fields: [currentStageId], references: [id])
+  checklistItems ChecklistItem[]
+  stageHistory   StageHistory[]
+  messages       Message[]
+  notifications  Notification[]
+
+  @@index([applicantId])
+  @@index([assignedOfficerId])
+  @@index([currentStageId])
+  @@index([status])
+}
+
+model StageHistory {
+  id             String   @id @default(uuid())
+  applicationId  String
+  previousStageId String?
+  newStageId     String
+  changedBy      String
+  changedAt      DateTime @default(now())
+  reason         String?
+
+  application   Application @relation(fields: [applicationId], references: [id])
+  previousStage Stage?      @relation("StageHistoryPreviousStage", fields: [previousStageId], references: [id])
+  newStage      Stage       @relation("StageHistoryNewStage", fields: [newStageId], references: [id])
+  changedByUser User        @relation(fields: [changedBy], references: [id])
+
+  @@index([applicationId])
+}
+
+model ChecklistItem {
+  id                  String           @id @default(uuid())
+  applicationId       String
+  requiredDocumentType ChecklistItemType
+  description         String
+  status              ChecklistStatus  @default(PENDING)
+  isMandatory         Boolean          @default(true)
+  reviewedBy          String?
+  reviewedDocumentId  String?          @unique
+  reviewedAt          DateTime?
+  reviewReason        String?
+  reviewDecision      ReviewDecision?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  application      Application @relation(fields: [applicationId], references: [id])
+  reviewedByUser   User?       @relation("ChecklistItemReviewer", fields: [reviewedBy], references: [id])
+  reviewedDocument Document?   @relation("ChecklistItemReviewDocument", fields: [reviewedDocumentId], references: [id])
+  documents        Document[]  @relation("ChecklistItemUploads")
+
+  @@index([applicationId])
+  @@index([status])
+}
+
+model Document {
+  id                  String            @id @default(uuid())
+  checklistItemId     String
+  storageKey          String
+  originalFilename    String
+  mimeType            String            @default("application/pdf")
+  fileSize            Int
+  uploadedAt          DateTime          @default(now())
+  validationStatus    ValidationResult?
+  detectedDocumentType ChecklistItemType?
+  confidenceScore     Float?
+  validationReason    String?
+
+  checklistItem ChecklistItem  @relation("ChecklistItemUploads", fields: [checklistItemId], references: [id])
+  reviewedByItem ChecklistItem? @relation("ChecklistItemReviewDocument")
+
+  @@index([checklistItemId])
+}
+
+model Message {
+  id            String     @id @default(uuid())
+  applicationId String
+  senderId      String?
+  senderType    SenderType
+  content       String
+  createdAt     DateTime   @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id])
+  sender      User?       @relation(fields: [senderId], references: [id])
+
+  @@index([applicationId])
+}
+
+model Notification {
+  id              String           @id @default(uuid())
+  applicationId   String
+  recipientUserId String
+  type            NotificationType @default(STAGE_CHANGED)
+  title           String
+  message         String
+  isRead          Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id])
+  recipient   User        @relation(fields: [recipientUserId], references: [id])
+
+  @@index([recipientUserId])
+  @@index([applicationId])
+}

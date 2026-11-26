@@ -1,0 +1,26 @@
+[
+  {
+    "staff_id": "STF-OFF-001",
+    "full_name": "Neha Sharma",
+    "role": "OFFICER",
+    "email": "neha.sharma@haven.example.invalid"
+  },
+  {
+    "staff_id": "STF-OFF-002",
+    "full_name": "Vikram Rao",
+    "role": "OFFICER",
+    "email": "vikram.rao@haven.example.invalid"
+  },
+  {
+    "staff_id": "STF-PRC-001",
+    "full_name": "Ananya Iyer",
+    "role": "PROCESSOR",
+    "email": "ananya.iyer@haven.example.invalid"
+  },
+  {
+    "staff_id": "STF-PRC-002",
+    "full_name": "Rohan Desai",
+    "role": "PROCESSOR",
+    "email": "rohan.desai@haven.example.invalid"
+  }
+]

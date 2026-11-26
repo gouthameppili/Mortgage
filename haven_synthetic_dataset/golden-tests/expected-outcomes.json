@@ -1,0 +1,77 @@
+{
+  "principles": [
+    "Backend (Node.js) is authoritative for final decisions, status mappings, and persistence.",
+    "LLM/AI service cannot directly update application state and has no database access.",
+    "Do not invent salary, LTV, employment-duration, minimum-balance, statement-period or confidence thresholds.",
+    "Missing upload remains PENDING; absence is not rejection.",
+    "Preserve every upload attempt and apply existing latest-document/stale-review rules.",
+    "Unreadable or ambiguous document / OCR failure produces validation result EXCEPTION (routes to officer exception review with mandatory written reason). Readable document with missing required fields produces REJECTED and checklist ACTION_REQUIRED.",
+    "Mandatory Payslip Fields (Owner Clarification): Exactly six mandatory core fields: (1) Employee name, (2) Employer name, (3) Salary period or pay date, (4) Gross earnings, (5) Total deductions, (6) Net salary payable. Optional breakdown fields (Basic Pay, HRA, Special Allowance, Employee PF, Professional Tax, TDS) are reconciled when present; missing optional fields do not independently cause rejection. Core arithmetic: Gross Earnings - Total Deductions = Net Salary.",
+    "Bank Statement Validation: Maximum freshness is 35 days under D-11. No minimum statement duration of 28, 30, 60 or 90 days. Required information, transaction completeness, and running-balance reconciliation (Opening + Credits - Debits = Closing) are enforced without extra financial thresholds.",
+    "Identity Normalization: Deterministic backend matching on payslips and bank statements only. Trim leading/trailing whitespace, collapse repeated internal spaces, compare case-insensitively, preserve punctuation, preserve honorifics. No comma-flip transformation; no fuzzy matching or arbitrary similarity thresholds. Identity proof is excluded from cross-document identity matching.",
+    "Architecture Boundary: Python AI service -> structured JSON observations -> Node validation & business rules -> Prisma ORM 6 -> SQLite. AI returns extracted fields, evidence, and findings. Node determines final outcomes and maps statuses. Prisma ORM 6 is used exclusively by Node for persistence (transactions for atomic updates). AI has no database credentials or direct database access."
+  ],
+  "unresolved_rule_dependencies": [],
+  "explicit_expectations": [
+    {
+      "test_id": "GTC-001",
+      "expected": "Docling extracts available payslip fields; Node validates mandatory fields and gross/deduction/net arithmetic -> ACCEPTED (SATISFIED)."
+    },
+    {
+      "test_id": "GTC-002",
+      "expected": "Docling extracts statement transactions; Node validates D-11 freshness (<= 35 days) and running-balance reconciliation -> ACCEPTED (SATISFIED)."
+    },
+    {
+      "test_id": "GTC-003",
+      "expected": "Identity proof receives document-type classification and usable-content presence checks only. No cross-document identity matching. Presidio performs PII detection/masking after usable-content presence is established."
+    },
+    {
+      "test_id": "GTC-004",
+      "expected": "Detect deliberate name mismatch on bank statement ('Vikramaditya Synthetic Sharma' vs canonical 'Karthik Reddy') using normalized string comparison -> REJECTED (ChecklistItem ACTION_REQUIRED)."
+    },
+    {
+      "test_id": "GTC-005",
+      "expected": "Missing mandatory employer field reported as null without guessing -> REJECTED (ChecklistItem ACTION_REQUIRED)."
+    },
+    {
+      "test_id": "GTC-006",
+      "expected": "Incomplete bank statement missing closing balance detected by ledger analyzer -> REJECTED (ChecklistItem ACTION_REQUIRED)."
+    },
+    {
+      "test_id": "GTC-007",
+      "expected": "Image-based scanned payslip (0 selectable text characters) routes to RapidOCR fallback; extracted mandatory fields validated -> ACCEPTED (SATISFIED)."
+    },
+    {
+      "test_id": "GTC-008",
+      "expected": "Image-based scanned bank statement routes to RapidOCR fallback; extracted transactions and balances validated -> ACCEPTED (SATISFIED)."
+    },
+    {
+      "test_id": "GTC-009",
+      "expected": "Readability determines whether processing proceeds or routes to EXCEPTION without arbitrary numerical OCR-confidence thresholds: if the scan is readable and required information is reliably extracted, processing proceeds to normal downstream validation (ACCEPTED if compliant); if unreadable or ambiguous, validation result is EXCEPTION (routed to Officer review). OCR confidence metrics are recorded strictly as diagnostic evidence."
+    },
+    {
+      "test_id": "GTC-010",
+      "expected": "Unreadable document with heavy blur/occlusion produces validation result EXCEPTION (routes to officer exception review with mandatory written reason); does not produce direct rejection."
+    },
+    {
+      "test_id": "GTC-011",
+      "expected": "Both document versions (v1 and v2) persist in DB; latest valid version (v2 corrected) is designated as active -> SATISFIED."
+    },
+    {
+      "test_id": "GTC-012",
+      "expected": "Officer attempt to review superseded v1 when v2 is already uploaded is blocked by STALE_DOCUMENT safeguard (HTTP 409 Conflict)."
+    },
+    {
+      "test_id": "GTC-013",
+      "expected": "Starts from the already established GTC-004 REJECTED bank statement result. Officer attempt to override REJECTED to SATISFIED yields HTTP 403 Forbidden; checklist item remains REJECTED. AI validation is not rerun. identity-proof-mismatch.pdf retained as unexecuted diagnostic fixture."
+    },
+    {
+      "test_id": "GTC-014",
+      "expected": "Non-PDF bytes fail actual magic-bytes signature validation (%PDF- header check) -> HTTP 400 Bad Request."
+    },
+    {
+      "test_id": "GTC-015",
+      "expected": "Document remains PENDING while bounded retries execute (120s LLM timeout, max 2 attempts, 300s overall budget). On exhaustion of retries or budget, transitions to EXCEPTION (eligible for officer review with mandatory written reason). Timeout NEVER produces SATISFIED."
+    }
+  ]
+}

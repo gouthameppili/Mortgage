@@ -1,0 +1,344 @@
+[
+  {
+    "applicant_id": "APP-001",
+    "full_legal_name": "Arjun Mehta",
+    "date_of_birth": "1998-02-14",
+    "residential_address": {
+      "line1": "Flat SYN-001, Sample Residency, Fictional Road",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "000000",
+      "postal_code_note": "Synthetic placeholder, not a deliverable postal address",
+      "country": "India"
+    },
+    "employment": {
+      "employer_name": "Meridian Technologies Pvt. Ltd.",
+      "designation": "Software Engineer",
+      "employment_start_date": "2022-06-13",
+      "employment_address": {
+        "line1": "Suite SYN-001, Example Business Park",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    },
+    "monthly_salary": {
+      "currency": "INR",
+      "basic_pay": 34000,
+      "hra": 17000,
+      "special_allowance": 34000,
+      "gross_earnings": 85000,
+      "employee_pf": 4080,
+      "professional_tax": 200,
+      "tds": 2500,
+      "total_deductions": 6780,
+      "net_salary": 78220,
+      "note": "Illustrative synthetic arithmetic, not statutory payroll/tax advice"
+    },
+    "bank_account": {
+      "bank_name": "Deccan Cooperative Test Bank",
+      "account_holder_name": "Arjun Mehta",
+      "account_reference": "SYNTH-ACCT-APP-001",
+      "ifsc_placeholder": "SYNTH-IFSC-0001",
+      "note": "Fictional institution and unusable synthetic references"
+    },
+    "application_id": "HVA-001",
+    "requested_mortgage_amount_inr": 3800000,
+    "property": {
+      "purchase_value_inr": 5000000,
+      "address": {
+        "line1": "Unit SYN-001, Sample Property Enclave, Fictional Street",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    }
+  },
+  {
+    "applicant_id": "APP-002",
+    "full_legal_name": "Priya Nair",
+    "date_of_birth": "1997-07-22",
+    "residential_address": {
+      "line1": "Flat SYN-002, Example Enclave, Fictional Main Road",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "postal_code": "000000",
+      "postal_code_note": "Synthetic placeholder, not a deliverable postal address",
+      "country": "India"
+    },
+    "employment": {
+      "employer_name": "BluePeak Systems Pvt. Ltd.",
+      "designation": "Systems Analyst",
+      "employment_start_date": "2021-09-06",
+      "employment_address": {
+        "line1": "Suite SYN-002, Example Business Park",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    },
+    "monthly_salary": {
+      "currency": "INR",
+      "basic_pay": 28800,
+      "hra": 14400,
+      "special_allowance": 28800,
+      "gross_earnings": 72000,
+      "employee_pf": 3456,
+      "professional_tax": 200,
+      "tds": 1800,
+      "total_deductions": 5456,
+      "net_salary": 66544,
+      "note": "Illustrative synthetic arithmetic, not statutory payroll/tax advice"
+    },
+    "bank_account": {
+      "bank_name": "Southern Peninsula Test Bank",
+      "account_holder_name": "Priya Nair",
+      "account_reference": "SYNTH-ACCT-APP-002",
+      "ifsc_placeholder": "SYNTH-IFSC-0002",
+      "note": "Fictional institution and unusable synthetic references"
+    },
+    "application_id": "HVA-002",
+    "requested_mortgage_amount_inr": 3000000,
+    "property": {
+      "purchase_value_inr": 4000000,
+      "address": {
+        "line1": "Unit SYN-002, Sample Property Enclave, Fictional Street",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    }
+  },
+  {
+    "applicant_id": "APP-003",
+    "full_legal_name": "Karthik Reddy",
+    "date_of_birth": "1996-11-09",
+    "residential_address": {
+      "line1": "Flat SYN-003, Sample Residency, Fictional Road",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "000000",
+      "postal_code_note": "Synthetic placeholder, not a deliverable postal address",
+      "country": "India"
+    },
+    "employment": {
+      "employer_name": "Vertex Digital Services Pvt. Ltd.",
+      "designation": "Senior Developer",
+      "employment_start_date": "2021-03-15",
+      "employment_address": {
+        "line1": "Suite SYN-003, Example Business Park",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    },
+    "monthly_salary": {
+      "currency": "INR",
+      "basic_pay": 38000,
+      "hra": 19000,
+      "special_allowance": 38000,
+      "gross_earnings": 95000,
+      "employee_pf": 4560,
+      "professional_tax": 200,
+      "tds": 3200,
+      "total_deductions": 7960,
+      "net_salary": 87040,
+      "note": "Illustrative synthetic arithmetic, not statutory payroll/tax advice"
+    },
+    "bank_account": {
+      "bank_name": "Deccan Cooperative Test Bank",
+      "account_holder_name": "Karthik Reddy",
+      "account_reference": "SYNTH-ACCT-APP-003",
+      "ifsc_placeholder": "SYNTH-IFSC-0003",
+      "note": "Fictional institution and unusable synthetic references"
+    },
+    "application_id": "HVA-003",
+    "requested_mortgage_amount_inr": 4500000,
+    "property": {
+      "purchase_value_inr": 6000000,
+      "address": {
+        "line1": "Unit SYN-003, Sample Property Enclave, Fictional Street",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    }
+  },
+  {
+    "applicant_id": "APP-004",
+    "full_legal_name": "Sneha Kulkarni",
+    "date_of_birth": "1999-04-18",
+    "residential_address": {
+      "line1": "Flat SYN-004, Placeholder Heights, Fictional Nagar",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "postal_code": "000000",
+      "postal_code_note": "Synthetic placeholder, not a deliverable postal address",
+      "country": "India"
+    },
+    "employment": {
+      "employer_name": "Northstar Consulting Pvt. Ltd.",
+      "designation": "Business Analyst",
+      "employment_start_date": "2023-01-09",
+      "employment_address": {
+        "line1": "Suite SYN-004, Example Business Park",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    },
+    "monthly_salary": {
+      "currency": "INR",
+      "basic_pay": 27200,
+      "hra": 13600,
+      "special_allowance": 27200,
+      "gross_earnings": 68000,
+      "employee_pf": 3264,
+      "professional_tax": 200,
+      "tds": 1500,
+      "total_deductions": 4964,
+      "net_salary": 63036,
+      "note": "Illustrative synthetic arithmetic, not statutory payroll/tax advice"
+    },
+    "bank_account": {
+      "bank_name": "Western Valley Test Bank",
+      "account_holder_name": "Sneha Kulkarni",
+      "account_reference": "SYNTH-ACCT-APP-004",
+      "ifsc_placeholder": "SYNTH-IFSC-0004",
+      "note": "Fictional institution and unusable synthetic references"
+    },
+    "application_id": "HVA-004",
+    "requested_mortgage_amount_inr": 2800000,
+    "property": {
+      "purchase_value_inr": 3600000,
+      "address": {
+        "line1": "Unit SYN-004, Sample Property Enclave, Fictional Street",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    }
+  },
+  {
+    "applicant_id": "APP-005",
+    "full_legal_name": "Aditya Menon",
+    "date_of_birth": "1997-01-30",
+    "residential_address": {
+      "line1": "Flat SYN-005, Sample Harbor Apartments, Fictional Lane",
+      "city": "Kochi",
+      "state": "Kerala",
+      "postal_code": "000000",
+      "postal_code_note": "Synthetic placeholder, not a deliverable postal address",
+      "country": "India"
+    },
+    "employment": {
+      "employer_name": "Coastal Infotech Pvt. Ltd.",
+      "designation": "QA Engineer",
+      "employment_start_date": "2022-08-01",
+      "employment_address": {
+        "line1": "Suite SYN-005, Example Business Park",
+        "city": "Kochi",
+        "state": "Kerala",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    },
+    "monthly_salary": {
+      "currency": "INR",
+      "basic_pay": 32000,
+      "hra": 16000,
+      "special_allowance": 32000,
+      "gross_earnings": 80000,
+      "employee_pf": 3840,
+      "professional_tax": 200,
+      "tds": 2200,
+      "total_deductions": 6240,
+      "net_salary": 73760,
+      "note": "Illustrative synthetic arithmetic, not statutory payroll/tax advice"
+    },
+    "bank_account": {
+      "bank_name": "Malabar Test Bank",
+      "account_holder_name": "Aditya Menon",
+      "account_reference": "SYNTH-ACCT-APP-005",
+      "ifsc_placeholder": "SYNTH-IFSC-0005",
+      "note": "Fictional institution and unusable synthetic references"
+    },
+    "application_id": "HVA-005",
+    "requested_mortgage_amount_inr": 3500000,
+    "property": {
+      "purchase_value_inr": 4600000,
+      "address": {
+        "line1": "Unit SYN-005, Sample Property Enclave, Fictional Street",
+        "city": "Kochi",
+        "state": "Kerala",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    }
+  },
+  {
+    "applicant_id": "APP-006",
+    "full_legal_name": "Meera Shah",
+    "date_of_birth": "1996-09-05",
+    "residential_address": {
+      "line1": "Flat SYN-006, Example Gardens, Fictional Cross Road",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "postal_code": "000000",
+      "postal_code_note": "Synthetic placeholder, not a deliverable postal address",
+      "country": "India"
+    },
+    "employment": {
+      "employer_name": "Silverline Solutions Pvt. Ltd.",
+      "designation": "Data Engineer",
+      "employment_start_date": "2021-11-22",
+      "employment_address": {
+        "line1": "Suite SYN-006, Example Business Park",
+        "city": "Ahmedabad",
+        "state": "Gujarat",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    },
+    "monthly_salary": {
+      "currency": "INR",
+      "basic_pay": 36000,
+      "hra": 18000,
+      "special_allowance": 36000,
+      "gross_earnings": 90000,
+      "employee_pf": 4320,
+      "professional_tax": 200,
+      "tds": 2800,
+      "total_deductions": 7320,
+      "net_salary": 82680,
+      "note": "Illustrative synthetic arithmetic, not statutory payroll/tax advice"
+    },
+    "bank_account": {
+      "bank_name": "Western Valley Test Bank",
+      "account_holder_name": "Meera Shah",
+      "account_reference": "SYNTH-ACCT-APP-006",
+      "ifsc_placeholder": "SYNTH-IFSC-0006",
+      "note": "Fictional institution and unusable synthetic references"
+    },
+    "application_id": "HVA-006",
+    "requested_mortgage_amount_inr": 4200000,
+    "property": {
+      "purchase_value_inr": 5500000,
+      "address": {
+        "line1": "Unit SYN-006, Sample Property Enclave, Fictional Street",
+        "city": "Ahmedabad",
+        "state": "Gujarat",
+        "postal_code": "000000",
+        "country": "India"
+      }
+    }
+  }
+]

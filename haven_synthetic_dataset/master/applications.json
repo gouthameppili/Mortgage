@@ -1,0 +1,98 @@
+[
+  {
+    "application_id": "HVA-001",
+    "applicant_id": "APP-001",
+    "requested_mortgage_amount_inr": 3800000,
+    "property_purchase_value_inr": 5000000,
+    "property_address": {
+      "line1": "Unit SYN-001, Sample Property Enclave, Fictional Street",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "000000",
+      "country": "India"
+    },
+    "scenario": "COMPLETE_CONSISTENT",
+    "officer_assignment": "Use existing least-loaded OFFICER logic; do not hard-code",
+    "notes": "Synthetic workflow fixture, not a lending eligibility decision"
+  },
+  {
+    "application_id": "HVA-002",
+    "applicant_id": "APP-002",
+    "requested_mortgage_amount_inr": 3000000,
+    "property_purchase_value_inr": 4000000,
+    "property_address": {
+      "line1": "Unit SYN-002, Sample Property Enclave, Fictional Street",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "postal_code": "000000",
+      "country": "India"
+    },
+    "scenario": "PARTIAL_SUBMISSION",
+    "officer_assignment": "Use existing least-loaded OFFICER logic; do not hard-code",
+    "notes": "Synthetic workflow fixture, not a lending eligibility decision"
+  },
+  {
+    "application_id": "HVA-003",
+    "applicant_id": "APP-003",
+    "requested_mortgage_amount_inr": 4500000,
+    "property_purchase_value_inr": 6000000,
+    "property_address": {
+      "line1": "Unit SYN-003, Sample Property Enclave, Fictional Street",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "000000",
+      "country": "India"
+    },
+    "scenario": "IDENTITY_MISMATCH",
+    "officer_assignment": "Use existing least-loaded OFFICER logic; do not hard-code",
+    "notes": "Synthetic workflow fixture, not a lending eligibility decision"
+  },
+  {
+    "application_id": "HVA-004",
+    "applicant_id": "APP-004",
+    "requested_mortgage_amount_inr": 2800000,
+    "property_purchase_value_inr": 3600000,
+    "property_address": {
+      "line1": "Unit SYN-004, Sample Property Enclave, Fictional Street",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "postal_code": "000000",
+      "country": "India"
+    },
+    "scenario": "INCOMPLETE_FINANCIAL_DOCUMENTS",
+    "officer_assignment": "Use existing least-loaded OFFICER logic; do not hard-code",
+    "notes": "Synthetic workflow fixture, not a lending eligibility decision"
+  },
+  {
+    "application_id": "HVA-005",
+    "applicant_id": "APP-005",
+    "requested_mortgage_amount_inr": 3500000,
+    "property_purchase_value_inr": 4600000,
+    "property_address": {
+      "line1": "Unit SYN-005, Sample Property Enclave, Fictional Street",
+      "city": "Kochi",
+      "state": "Kerala",
+      "postal_code": "000000",
+      "country": "India"
+    },
+    "scenario": "SCANNED_DOCUMENT_PROCESSING",
+    "officer_assignment": "Use existing least-loaded OFFICER logic; do not hard-code",
+    "notes": "Synthetic workflow fixture, not a lending eligibility decision"
+  },
+  {
+    "application_id": "HVA-006",
+    "applicant_id": "APP-006",
+    "requested_mortgage_amount_inr": 4200000,
+    "property_purchase_value_inr": 5500000,
+    "property_address": {
+      "line1": "Unit SYN-006, Sample Property Enclave, Fictional Street",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "postal_code": "000000",
+      "country": "India"
+    },
+    "scenario": "REUPLOAD_AND_MIXED_OUTCOMES",
+    "officer_assignment": "Use existing least-loaded OFFICER logic; do not hard-code",
+    "notes": "Synthetic workflow fixture, not a lending eligibility decision"
+  }
+]

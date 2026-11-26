@@ -1,0 +1,107 @@
+[
+  {
+    "test_id": "GTC-001",
+    "scenario": "Complete digital payslip",
+    "objective": "Extract mandatory payslip fields (6 core fields) from native-text PDF and reconcile Gross - Deductions = Net.",
+    "expected_result_status": "ACCEPTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-002",
+    "scenario": "Complete digital bank statement",
+    "objective": "Extract statement transactions and balances; verify D-11 freshness (<= 35 days) and ledger reconciliation without minimum duration assumption.",
+    "expected_result_status": "ACCEPTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-003",
+    "scenario": "Identity proof classification and presence",
+    "objective": "Classify identity proof and verify usable extracted content presence without cross-document identity matching. Presidio masks PII after presence check.",
+    "expected_result_status": "ACCEPTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-004",
+    "scenario": "Clear identity mismatch",
+    "objective": "Detect deliberate holder name mismatch on bank statement ('Vikramaditya Synthetic Sharma' vs 'Karthik Reddy') using normalized comparison -> REJECTED.",
+    "expected_result_status": "REJECTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-005",
+    "scenario": "Missing payslip field",
+    "objective": "Report missing mandatory employer field without guessing -> REJECTED, checklist ACTION_REQUIRED.",
+    "expected_result_status": "REJECTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-006",
+    "scenario": "Incomplete bank statement",
+    "objective": "Identify incomplete statement content (missing closing balance) -> REJECTED, checklist ACTION_REQUIRED.",
+    "expected_result_status": "REJECTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-007",
+    "scenario": "Scanned payslip OCR",
+    "objective": "Exercise OCR fallback on 0-character raster payslip and extract mandatory fields.",
+    "expected_result_status": "ACCEPTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-008",
+    "scenario": "Scanned bank statement OCR",
+    "objective": "Exercise OCR fallback on 0-character raster bank statement and extract ledger transactions.",
+    "expected_result_status": "ACCEPTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-009",
+    "scenario": "Low-quality readable scan (conditional readability)",
+    "objective": "Evaluate low-quality scan where readability determines outcome without arbitrary numeric confidence thresholds: readable scan proceeds to validation, unreadable/ambiguous yields EXCEPTION.",
+    "expected_result_status": "ACCEPTED",
+    "notes": "Diagnostic OCR metrics recorded; fixture variants/payslip-low-quality-readable-scan.pdf is engineered as readable, hence expected result for this fixture is ACCEPTED."
+  },
+  {
+    "test_id": "GTC-010",
+    "scenario": "Unreadable document",
+    "objective": "Exercise approved exception handling on heavily blurred/occluded scan -> EXCEPTION to officer review with mandatory written reason.",
+    "expected_result_status": "EXCEPTION",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-011",
+    "scenario": "Newer document reupload",
+    "objective": "Retain version history (v1 and v2) and verify latest valid document selection.",
+    "expected_result_status": "ACCEPTED",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-012",
+    "scenario": "Stale officer review",
+    "objective": "Verify STALE_DOCUMENT safeguard blocks review of superseded v1 (HTTP 409 Conflict).",
+    "expected_result_status": "409_CONFLICT",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-013",
+    "scenario": "Rejected document override blocked",
+    "objective": "Start from already established GTC-004 REJECTED bank statement result; verify officer attempt to override to SATISFIED returns HTTP 403 Forbidden and item remains REJECTED.",
+    "expected_result_status": "403_FORBIDDEN",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-014",
+    "scenario": "Invalid/non-PDF upload",
+    "objective": "Verify actual PDF magic-bytes signature validation (%PDF-) rejects invalid upload with HTTP 400 Bad Request.",
+    "expected_result_status": "400_BAD_REQUEST",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  },
+  {
+    "test_id": "GTC-015",
+    "scenario": "AI processing timeout lifecycle",
+    "objective": "Verify document stays PENDING during bounded retries (120s timeout, max 2 attempts, 300s budget), transitions to EXCEPTION on exhaustion, and never marks SATISFIED.",
+    "expected_result_status": "PENDING_THEN_EXCEPTION",
+    "notes": "Objective only; do not invent thresholds or business rules."
+  }
+]

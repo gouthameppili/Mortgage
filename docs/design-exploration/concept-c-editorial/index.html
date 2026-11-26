@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Haven — Concept C · Editorial Financial Experience · Applicant Dashboard</title>
+<!--
+  Concept C — Editorial Financial Experience
+  Static design exploration prototype. No dependencies, no build step.
+  Design tokens are declared as CSS custom properties below.
+-->
+<style>
+  /* ============================================================
+     CONCEPT C — DESIGN TOKENS
+     Editorial financial experience: newsprint paper, expressive
+     serif display, ruled sections instead of boxes, numbered
+     chapters, mono figures, single oxblood accent, zero radius.
+     ============================================================ */
+  :root {
+    /* Surfaces */
+    --paper:      #FAF9F5;   /* newsprint page */
+    --panel:      #FFFFFF;   /* rare tinted panel */
+    --tint:       #F4F1E8;   /* soft paper well */
+
+    /* Text */
+    --ink:        #17150F;   /* near-black warm ink */
+    --text:       #2E2B23;   /* body */
+    --muted:      #6B675E;   /* secondary (AA on paper) */
+    --faint:      #736E63;   /* footnotes (AA-tuned, ≈4.8:1 on paper) */
+
+    /* Rules */
+    --rule:       #17150F;   /* strong editorial rule (1.5–2px) */
+    --hairline:   #DDD8CC;   /* light hairline */
+
+    /* Accent (single) */
+    --oxblood:      #7D2A22;
+    --oxblood-deep: #671F19;   /* AA with white text */
+    --oxblood-tint: #F5E7E4;
+
+    /* Semantic (always paired with a glyph) */
+    --ok:        #33604A;  --ok-soft:   #EDF3EE;
+    --warn:      #8F5A12;  --warn-soft: #F7EFDD;
+    --crit:      #8C3226;  --crit-soft: #F7E9E6;
+    --info:      #3E4E5C;  --info-soft: #EDF0F2;
+    --neutral:   #6B675E;  --neutral-soft: #F4F1E8;
+
+    /* Type */
+    --font-display: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    --font-body: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    --font-figure: Consolas, 'Cascadia Mono', ui-monospace, 'SF Mono', monospace;
+
+    /* Geometry */
+    --sidebar-w: 232px;
+    --topbar-h: 66px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-body);
+    font-size: 14px; line-height: 1.55;
+    color: var(--text);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar (editorial index) ---------- */
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0;
+    border-right: 2px solid var(--rule);
+    background: var(--paper);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand { padding: 26px 22px 20px; border-bottom: 1px solid var(--hairline); }
+  .brand-mark {
+    font-family: var(--font-display);
+    font-size: 25px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink);
+  }
+  .brand-mark::after { content: "."; color: var(--oxblood); }
+  .brand-sub {
+    margin-top: 4px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .nav { padding: 14px 0 10px; flex: 1; }
+  .nav-label {
+    padding: 0 22px 10px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.26em;
+    text-transform: uppercase; color: var(--faint);
+  }
+  .nav ul { list-style: none; }
+  .nav a {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 11px 22px;
+    font-size: 13px; text-decoration: none; color: var(--text);
+    border-top: 1px solid var(--hairline);
+  }
+  .nav ul li:last-child a { border-bottom: 1px solid var(--hairline); }
+  .nav a:hover { background: var(--tint); }
+  .nav a .no {
+    font-family: var(--font-figure); font-size: 10.5px; color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav a[aria-current="page"] {
+    background: var(--tint); font-weight: 700; color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--oxblood);
+  }
+  .nav a[aria-current="page"] .no { color: var(--oxblood); font-weight: 700; }
+  .nav a .count {
+    margin-left: auto; font-family: var(--font-figure);
+    font-size: 10px; color: var(--oxblood);
+  }
+
+  .side-user { padding: 18px 22px 24px; border-top: 2px solid var(--rule); }
+  .side-user .who b {
+    display: block; font-family: var(--font-display);
+    font-size: 15px; color: var(--ink);
+  }
+  .side-user .who span {
+    display: block; margin-top: 2px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--faint);
+  }
+  .side-user .logout {
+    margin-top: 14px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    background: none; border: none; cursor: pointer; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px; padding: 0;
+  }
+  .side-user .logout:hover { color: var(--oxblood); }
+  .side-user .logout svg { width: 13px; height: 13px; stroke-width: 2; }
+
+  /* ---------- Frame & masthead ---------- */
+  .frame { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: var(--topbar-h); flex-shrink: 0;
+    background: var(--paper);
+    border-bottom: 2px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .crumb {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.24em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .crumb b { color: var(--ink); }
+  .crumb .sep { color: var(--oxblood); margin: 0 8px; }
+  .top-actions { display: flex; align-items: center; gap: 20px; }
+  .bell {
+    position: relative;
+    display: flex; align-items: baseline; gap: 7px;
+    background: none; border: none; cursor: pointer;
+    color: var(--ink); padding: 2px 0;
+  }
+  .bell svg { width: 16px; height: 16px; stroke-width: 1.75; align-self: center; }
+  .bell .count {
+    font-family: var(--font-figure); font-size: 11px; color: var(--oxblood);
+  }
+  .bell:hover .count { text-decoration: underline; }
+  .bell .dot { position: absolute; top: -2px; left: -4px; width: 6px; height: 6px; border-radius: 50%; background: var(--oxblood); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 0;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--font-figure); font-size: 11px; letter-spacing: 0.06em;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ---------- Main ---------- */
+  main { padding: 34px 40px 56px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+  /* Asymmetric opening: title left (span 8), action right (span 4) */
+  .page-head {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 32px; align-items: end; margin-bottom: 30px;
+  }
+  .eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.28em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .eyebrow b { color: var(--oxblood); font-weight: 700; }
+  h1 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 42px; line-height: 1.05; letter-spacing: -0.01em;
+    color: var(--ink); margin-top: 10px;
+  }
+  h1 em { font-style: italic; color: var(--oxblood); }
+  .lede { margin-top: 10px; font-size: 14px; color: var(--muted); max-width: 46ch; }
+  .head-action { justify-self: end; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    font-family: var(--font-body);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    padding: 0 24px; height: 46px;
+    border-radius: 0; border: 1px solid var(--ink);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn svg { width: 14px; height: 14px; stroke-width: 2; }
+  .btn-ink { background: var(--ink); color: var(--paper); }
+  .btn-ink:hover { background: #2A2720; }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .btn-ghost:hover { background: var(--tint); }
+  .btn-accent { background: var(--oxblood-deep); color: var(--paper); border-color: var(--oxblood-deep); }
+  .btn-accent:hover { background: var(--oxblood); }
+  :is(.btn, .bell, .logout, .nav a):focus-visible {
+    outline: 2px solid var(--oxblood); outline-offset: 2px;
+  }
+
+  /* ---------- Figures strip (KPIs as a ruled ledger, not cards) ---------- */
+  .figures { border-top: 2px solid var(--rule); margin-bottom: 34px; }
+  .figures-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; }
+  .figure {
+    padding: 22px 26px 24px;
+    border-left: 1px solid var(--hairline);
+  }
+  .figure:first-child { border-left: none; padding-left: 0; }
+  .figure-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.24em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .figure-value {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: 27px; line-height: 1.1; color: var(--ink);
+    margin-top: 12px;
+  }
+  .figure-value.figs {
+    font-family: var(--font-figure); font-size: 24px; letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .figure-value .unit { font-size: 14px; color: var(--muted); font-family: var(--font-body); font-weight: 400; }
+  .figure-meta { margin-top: 7px; font-size: 12px; color: var(--muted); }
+  .figure-meta .mono { font-family: var(--font-figure); font-size: 11px; }
+  .figure-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+  .bar-track { height: 5px; background: var(--tint); border: 1px solid var(--hairline); }
+  .bar-fill { height: 100%; background: var(--ink); }
+  .bar-caption {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-family: var(--font-figure); font-size: 11px; color: var(--muted);
+  }
+  .bar-caption b { color: var(--oxblood); font-weight: 700; }
+
+  /* Status word — glyph + small-caps label, never colour alone */
+  .status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    padding: 3px 0;
+  }
+  .status::before { font-size: 11px; }
+  .status-ok { color: var(--ok); }
+  .status-ok::before { content: "\2713"; }
+  .status-warn { color: var(--warn); }
+  .status-warn::before { content: "\2731"; }
+  .status-crit { color: var(--crit); }
+  .status-crit::before { content: "\00D7"; }
+  .status-info { color: var(--info); }
+  .status-info::before { content: "\25CF"; }
+  .status-neutral { color: var(--neutral); }
+  .status-neutral::before { content: "\2014"; }
+  .status-boxed {
+    border: 1px solid currentColor; padding: 4px 10px;
+  }
+
+  /* ---------- Content grid: asymmetric 8 / 4 ---------- */
+  .grid {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 40px; align-items: start;
+  }
+  .col { min-width: 0; }
+
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    border-top: 2px solid var(--rule);
+    padding: 12px 0 14px;
+  }
+  .section-title {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: 18px; color: var(--ink);
+  }
+  .section-title .no {
+    font-family: var(--font-figure); font-size: 11px; color: var(--oxblood);
+    margin-right: 8px;
+  }
+  .section-link {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--ink); text-decoration: none;
+    border-bottom: 1px solid var(--ink); padding-bottom: 1px;
+  }
+  .section-link:hover { color: var(--oxblood); border-color: var(--oxblood); }
+
+  /* Journey as numbered chapters */
+  .journey { list-style: none; margin-top: 6px; }
+  .journey li {
+    display: flex; align-items: baseline; gap: 16px;
+    padding: 13px 2px; border-bottom: 1px solid var(--hairline);
+  }
+  .journey .no {
+    font-family: var(--font-display); font-variant-numeric: tabular-nums;
+    font-size: 19px; color: var(--faint); width: 34px; flex-shrink: 0;
+  }
+  .journey .done .no::after { content: " \2713"; color: var(--ok); font-family: var(--font-figure); font-size: 13px; }
+  .journey .body { flex: 1; min-width: 0; }
+  .journey .name { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .journey .when { font-family: var(--font-figure); font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+  .journey li.done .name { color: var(--text); }
+  .journey li.current .no { color: var(--oxblood); font-weight: 700; }
+  .journey li.current { box-shadow: inset 2px 0 0 var(--oxblood); padding-left: 12px; }
+  .journey li.current .name { color: var(--ink); font-weight: 700; font-size: 15px; }
+  .journey .state { flex-shrink: 0; }
+  .journey-foot {
+    padding: 12px 2px 0; font-family: var(--font-figure);
+    font-size: 11px; color: var(--muted);
+  }
+
+  /* Checklist as a ledger table */
+  .ledger { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .ledger caption { display: none; }
+  .ledger thead th {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--faint); text-align: left;
+    padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule);
+  }
+  .ledger thead th:last-child, .ledger tbody td:last-child { text-align: right; }
+  .ledger tbody td {
+    padding: 12px 10px 12px 0; border-bottom: 1px solid var(--hairline);
+    vertical-align: baseline;
+  }
+  .ledger .item { font-family: var(--font-display); font-size: 15.5px; color: var(--ink); font-weight: 700; }
+  .ledger .file { font-family: var(--font-figure); font-size: 11px; color: var(--muted); }
+  .ledger .when { font-family: var(--font-figure); font-size: 11px; color: var(--faint); white-space: nowrap; }
+
+  /* Next step — pull block */
+  .next {
+    border-top: 2px solid var(--rule);
+    border-left: 4px solid var(--oxblood);
+    padding: 14px 0 4px 20px; margin-top: 8px;
+  }
+  .next .status { margin-bottom: 10px; }
+  .next h3 {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: 23px; line-height: 1.2; color: var(--ink);
+  }
+  .next p { margin-top: 10px; font-size: 13.5px; color: var(--text); max-width: 40ch; }
+  .next .btn { margin-top: 20px; }
+
+  /* Ask Haven — footnote entry */
+  .ask { margin-top: 30px; border-top: 2px solid var(--rule); padding-top: 14px; }
+  .ask-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .ask-main b {
+    display: block; font-family: var(--font-display);
+    font-size: 16px; color: var(--ink);
+  }
+  .ask-main span { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .ask-tag {
+    display: inline-block; margin-top: 6px;
+    font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--oxblood); border: 1px solid var(--oxblood);
+    padding: 2px 8px;
+  }
+  .ask-open {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--paper); background: var(--ink);
+    text-decoration: none; padding: 10px 18px; white-space: nowrap;
+  }
+  .ask-open:hover { background: var(--oxblood-deep); }
+  .ask-note { margin-top: 12px; font-size: 11px; color: var(--faint); font-style: italic; }
+
+  /* Narrow desktop / tablet */
+  @media (max-width: 1280px) {
+    main { padding: 30px 28px 48px; }
+    .topbar { padding: 0 28px; }
+    .grid { gap: 28px; }
+  }
+  @media (max-width: 1100px) {
+    .page-head { grid-template-columns: 1fr; gap: 18px; }
+    .head-action { justify-self: start; }
+    .figures-grid { grid-template-columns: 1fr; }
+    .figure { border-left: none; border-top: 1px solid var(--hairline); padding-left: 0; }
+    .figure:first-child { border-top: none; }
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 34px; }
+  }
+  @media (max-width: 960px) {
+    .sidebar { width: 200px; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- ======================= SIDEBAR ======================= -->
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <div class="brand-mark">Haven</div>
+        <div class="brand-sub">Mortgage Portal</div>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <p class="nav-label">Applicant portal</p>
+        <ul>
+          <li><a href="#" aria-current="page"><span class="no">01</span> Dashboard</a></li>
+          <li><a href="#"><span class="no">02</span> My Applications</a></li>
+          <li><a href="#"><span class="no">03</span> New Application</a></li>
+          <li><a href="#"><span class="no">04</span> Documents</a></li>
+          <li><a href="#"><span class="no">05</span> Notifications <span class="count">(1)</span></a></li>
+        </ul>
+      </nav>
+      <div class="side-user">
+        <p class="who"><b>Arjun Mehta</b><span>Applicant</span></p>
+        <button class="logout" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <!-- ======================= FRAME ======================= -->
+    <div class="frame">
+      <header class="topbar">
+        <p class="crumb">Applicant Portal <span class="sep">/</span> <b>Dashboard</b></p>
+        <div class="top-actions">
+          <button class="bell" type="button" aria-label="Notifications — 1 unread">
+            <span class="dot" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+            <span class="count">1 new</span>
+          </button>
+          <span class="avatar" aria-hidden="true">AM</span>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <!-- Opening: asymmetric title / action -->
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Tuesday, 3 November 2026 <b>&middot;</b> Applicant Portal</p>
+            <h1>Good afternoon, <em>Arjun</em></h1>
+            <p class="lede">Here&rsquo;s the latest update on your mortgage journey.</p>
+          </div>
+          <div class="head-action">
+            <a class="btn btn-accent" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              Start a new application
+            </a>
+          </div>
+        </div>
+
+        <!-- Figures strip -->
+        <section class="figures" aria-label="Application summary">
+          <div class="figures-grid">
+            <div class="figure">
+              <p class="figure-label">Application progress</p>
+              <p class="figure-value">Document Verification</p>
+              <p class="figure-meta"><span class="mono">HVA-001</span> &middot; Active</p>
+              <div class="figure-foot">
+                <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+                <div class="bar-caption"><span>3 of 5 stages</span><b>60% complete</b></div>
+              </div>
+            </div>
+            <div class="figure">
+              <p class="figure-label">Requested loan amount</p>
+              <p class="figure-value figs">&#8377;38,00,000</p>
+              <p class="figure-meta">Against a property value of <span class="mono">&#8377;50,00,000</span></p>
+              <div class="figure-foot">
+                <span class="status status-neutral status-boxed">Apartment &middot; Hyderabad</span>
+              </div>
+            </div>
+            <div class="figure">
+              <p class="figure-label">Documents to action</p>
+              <p class="figure-value figs">0<span class="unit"> of 5 outstanding</span></p>
+              <p class="figure-meta">All five mandatory documents validated</p>
+              <div class="figure-foot">
+                <span class="status status-ok status-boxed">Checklist complete</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid">
+          <div class="col">
+            <!-- Journey as numbered chapters -->
+            <section aria-label="Application journey">
+              <div class="section-head">
+                <h2 class="section-title"><span class="no">&para; 1</span>Application journey</h2>
+                <a class="section-link" href="#">View full tracker</a>
+              </div>
+              <ol class="journey">
+                <li class="done">
+                  <span class="no" aria-hidden="true">01</span>
+                  <span class="body">
+                    <p class="name">Application Submitted</p>
+                    <p class="when">16 Oct 2026</p>
+                  </span>
+                  <span class="status status-ok">Done</span>
+                </li>
+                <li class="done">
+                  <span class="no" aria-hidden="true">02</span>
+                  <span class="body">
+                    <p class="name">Document Collection</p>
+                    <p class="when">16 Oct 2026</p>
+                  </span>
+                  <span class="status status-ok">Done</span>
+                </li>
+                <li class="current">
+                  <span class="no" aria-hidden="true">03</span>
+                  <span class="body">
+                    <p class="name" aria-current="step">Document Verification</p>
+                    <p class="when">28 Oct 2026 &middot; in progress</p>
+                  </span>
+                  <span class="status status-info status-boxed">In progress</span>
+                </li>
+                <li>
+                  <span class="no" aria-hidden="true">04</span>
+                  <span class="body">
+                    <p class="name">Valuation Booked</p>
+                    <p class="when">Awaiting processing team</p>
+                  </span>
+                  <span class="status status-neutral">Upcoming</span>
+                </li>
+                <li>
+                  <span class="no" aria-hidden="true">05</span>
+                  <span class="body">
+                    <p class="name">Ready for Bank Assessment</p>
+                    <p class="when">Final stage</p>
+                  </span>
+                  <span class="status status-neutral">Upcoming</span>
+                </li>
+              </ol>
+              <p class="journey-foot">Submitted 16 Oct 2026 &middot; Last updated 28 Oct 2026</p>
+            </section>
+
+            <!-- Checklist as ledger -->
+            <section aria-label="Documents checklist" style="margin-top:30px">
+              <div class="section-head">
+                <h2 class="section-title"><span class="no">&para; 2</span>Documents checklist</h2>
+                <a class="section-link" href="#">View all</a>
+              </div>
+              <table class="ledger">
+                <caption>Five mandatory documents and their validation status</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Document</th>
+                    <th scope="col">Latest upload</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="item">Payslip</td>
+                    <td><span class="file">payslip.pdf</span> &middot; <span class="when">18 Oct</span></td>
+                    <td><span class="status status-ok">Satisfied</span></td>
+                  </tr>
+                  <tr>
+                    <td class="item">Bank Statement</td>
+                    <td><span class="file">bank-statement.pdf</span> &middot; <span class="when">18 Oct</span></td>
+                    <td><span class="status status-ok">Satisfied</span></td>
+                  </tr>
+                  <tr>
+                    <td class="item">Identity Proof</td>
+                    <td><span class="file">identity-proof.pdf</span> &middot; <span class="when">18 Oct</span></td>
+                    <td><span class="status status-ok">Satisfied</span></td>
+                  </tr>
+                  <tr>
+                    <td class="item">Address Proof</td>
+                    <td><span class="file">address-proof.pdf</span> &middot; <span class="when">19 Oct</span></td>
+                    <td><span class="status status-ok">Satisfied</span></td>
+                  </tr>
+                  <tr>
+                    <td class="item">Purchase Agreement</td>
+                    <td><span class="file">purchase-agreement.pdf</span> &middot; <span class="when">19 Oct</span></td>
+                    <td><span class="status status-ok">Satisfied</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="journey-foot">Latest validated upload decides each item&rsquo;s status.</p>
+            </section>
+          </div>
+
+          <div class="col">
+            <!-- Next step — pull block -->
+            <section class="next" aria-label="Next step guidance">
+              <span class="status status-ok status-boxed">On track</span>
+              <h3>All documents satisfied</h3>
+              <p>Every mandatory checklist item is satisfied. The processing team handles the next stage transitions; you will be notified of any movement.</p>
+              <a class="btn btn-ink" href="#">View application tracker</a>
+            </section>
+
+            <!-- Ask Haven entry point -->
+            <section class="ask" aria-label="Ask Haven Assistant">
+              <div class="ask-row">
+                <div class="ask-main">
+                  <b>Need help? Ask Haven Assistant</b>
+                  <span>Grounded answers about your application status.</span>
+                  <span class="ask-tag">Coming in a later phase</span>
+                </div>
+                <a class="ask-open" href="#">Open &rarr;</a>
+              </div>
+              <p class="ask-note">Status Copilot is approved for a later phase &mdash; no AI calls are made in this build.</p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
